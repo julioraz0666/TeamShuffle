@@ -1,19 +1,7 @@
-# TeamShuffle
-
-Application statique sans installation locale. Double tirage indépendant Fisher–Yates, Web Crypto avec rejet du biais modulo. Équipes de deux, une équipe de trois si impair. Un projet unique par équipe. Historique, export CSV, impression PDF et publication cloud.
-
-## Test hors ligne sur Mac
-Décompresser, ouvrir Terminal dans TeamShuffle et lancer `python3 -m http.server 8000 --bind 127.0.0.1 --directory public`. Ouvrir http://localhost:8000. Le mode local ne charge aucun SDK distant et ne requiert pas de connexion. Il n'est pas un mode administrateur sécurisé : historique local modifiable, pas de partage distant. Si Python est indisponible, utiliser un serveur statique déjà installé.
-
-## Firebase (une seule configuration en ligne)
-1. https://console.firebase.google.com/ : créer un projet, ajouter une application Web, copier son objet de configuration dans `public/config.mjs` à la place de `null`. Ce n'est pas une clé privée.
-2. Authentication > Sign-in method : activer Email/Password. Users : créer l'utilisateur administrateur. Copier son UID dans `firestore.rules` à la place de `REMPLACER_PAR_UID_ADMIN`.
-3. Créer Cloud Firestore en mode production. Dans Rules, coller le contenu de `firestore.rules` et publier. Ne jamais utiliser des règles ouvertes. Les règles limitent les écritures à cet UID. Les résultats publiés sont accessibles par identifiant, mais pas listables publiquement. Ne publier qu'avec accord des participants. Le retrait d'une publication nécessite la console Firebase.
-4. Créer un site Firebase Hosting dans la console si nécessaire.
-
-## GitHub et déploiement sans npm local
-Créer un dépôt privé sur https://github.com/new et suivre les commandes Git affichées pour pousser ce dossier (inclure les fichiers cachés). Dans le dépôt : Settings > Secrets and variables > Actions. Créer la variable `FIREBASE_PROJECT_ID` avec l'identifiant du projet. Créer le secret `FIREBASE_SERVICE_ACCOUNT` avec le JSON du compte de service autorisé à déployer Hosting, selon https://github.com/FirebaseExtended/action-hosting-deploy/blob/main/docs/service-account.md . Ne jamais mettre ce JSON dans le dépôt. Le workflow fourni teste et déploie Hosting sur main ou manuellement (Actions). Les règles Firestore sont publiées séparément à l'étape précédente. Vérifier les règles après chaque modification. Si le workflow échoue, vérifier les rôles IAM et les quotas. Les téléchargements Node et CLI sont effectués sur le runner distant.
-
-## Limites
-Le tirage est fait dans le navigateur : même avec un générateur cryptographique, un administrateur technique peut manipuler le client ou relancer un tirage. Les enregistrements cloud sont en création seule côté client, pas inviolables vis-à-vis du propriétaire Firebase. Pas de garantie d'équité auditée ni de backend de confiance. Les noms homonymes doivent être distingués. Historique affiché : 100 derniers tirages. Firebase nécessite Internet, un compte et une configuration réelle. Tests unitaires : `node --test tests/*.test.mjs` (facultatif localement). Documentation : https://firebase.google.com/docs/web/alt-setup et https://firebase.google.com/docs/hosting/github-integration .
-# TeamShuffle
+# TeamShuffle — Supabase
+Sans installation : `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+1. Créer un projet Supabase, exécuter schema.sql une seule fois dans SQL Editor.
+2. Authentication > Users : créer un utilisateur email/mot de passe, copier son UID. Dans SQL Editor : `insert into public.admins(id) values ('UID_ICI');`. Désactiver les inscriptions publiques dans les paramètres Auth.
+3. Dans docs/config.mjs remplacer null par `{url:'https://xxx.supabase.co',key:'sb_publishable_...'}`. Ne jamais utiliser la clé secret/service_role.
+4. Publier le dossier sur GitHub. Settings > Pages > Deploy from a branch > main > /docs. Dépôt public nécessaire sur GitHub Free.
+5. Vérifier login, tirage, historique, publication, accès anonyme interdit aux tirages privés. En mode local (config null), pas de sécurité admin ni partage cloud. Le tirage navigateur peut être manipulé par un admin technique; aucune garantie indépendante contre les relances. Les résultats publics ne sont pas listables via API, mais toute personne connaissant le lien peut lire les noms. Publier avec accord. Retrait via SQL Editor. Les données sont stockées en JSON par tirage, pas dans six tables normalisées. Tests cloud à effectuer sur le projet réel.
